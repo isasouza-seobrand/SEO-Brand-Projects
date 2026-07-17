@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lead Score Form — Example / Proof of Concept</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f0f2f5;
+      color: #1f2937;
+      line-height: 1.55;
+      padding: 40px 16px;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .banner {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 14px;
+      color: #9a3412;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.07);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    h1 { font-size: 24px; margin-bottom: 6px; }
+    .subtitle { color: #6b7280; font-size: 15px; margin-bottom: 28px; }
+
+    .field { margin-bottom: 22px; }
+
+    label.field-label {
+      display: block;
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid #2563eb;
+      border-color: #2563eb;
+    }
+
+    .radio-row { display: flex; gap: 24px; padding: 4px 0; }
+    .radio-row label { font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    /* Helper text under each field: tells the tester which answer earns which points */
+    .hint {
+      display: block;
+      font-size: 13px;
+      color: #2563eb;
+      background: #eff6ff;
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin-top: 6px;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 13px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      background: #2563eb;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button[type="submit"]:hover { background: #1d4ed8; }
+
+    /* Result box (hidden until the form is submitted) */
+    #result {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: 600;
+      text-align: center;
+    }
+    #result.max    { display: block; background: #dcfce7; color: #166534; border: 1px solid #4ade80; }
+    #result.medium { display: block; background: #fef9c3; color: #854d0e; border: 1px solid #facc15; }
+    #result.disq   { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+    #result .score-number { font-size: 34px; display: block; margin-bottom: 4px; }
+
+    /* Scoring explanation section below the form */
+    h2 { font-size: 19px; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 18px; }
+    th, td { border: 1px solid #e5e7eb; padding: 9px 12px; text-align: left; }
+    th { background: #f9fafb; font-weight: 600; }
+    .tier-max    { color: #166534; font-weight: 600; }
+    .tier-medium { color: #854d0e; font-weight: 600; }
+    .tier-disq   { color: #991b1b; font-weight: 600; }
+    .note { font-size: 13px; color: #6b7280; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Internal note: remove this banner in the production version -->
+  <div class="banner">
+    <strong>⚠ Example / Proof of concept only.</strong> Fields and point values are placeholders —
+    the development team should replace them with the real form fields and adjust the scoring rules as needed.
+    The blue hints under each field exist only so reviewers can test every scoring scenario; remove them in production.
+  </div>
+
+  <div class="card">
+    <h1>Contact Us</h1>
+    <p class="subtitle">Fill out the form below and our team will get in touch with you.</p>
+
+    <form id="leadForm" novalidate>
+
+      <!-- 1. Name — no points -->
+      <div class="field">
+        <label class="field-label" for="name">Full name</label>
+        <input type="text" id="name" name="name" placeholder="John Doe" required>
+        <span class="hint">ℹ This field does not affect the lead score (0 points).</span>
+      </div>
+
+      <!-- 2. Email — no points -->
+      <div class="field">
+        <label class="field-label" for="email">Email address</label>
+        <input type="email" id="email" name="email" placeholder="john@example.com" required>
+        <span class="hint">ℹ This field does not affect the lead score (0 points).</span>
+      </div>
+
+      <!-- 3. State — NY = 5 points (max), any other state = 1 point (min) -->
+      <div class="field">
+        <label class="field-label" for="state">Which state do you live in?</label>
+        <select id="state" name="state" required>
+          <option value="" selected disabled>Select your state…</option>
+          <!-- data-points holds the score for each option; the script reads this attribute -->
+          <option data-points="1">Alabama</option>
+          <option data-points="1">Alaska</option>
+          <option data-points="1">Arizona</option>
+          <option data-points="1">Arkansas</option>
+          <option data-points="1">California</option>
+          <option data-points="1">Colorado</option>
+          <option data-points="1">Connecticut</option>
+          <option data-points="1">Delaware</option>
+          <option data-points="1">Florida</option>
+          <option data-points="1">Georgia</option>
+          <option data-points="1">Hawaii</option>
+          <option data-points="1">Idaho</option>
+          <option data-points="1">Illinois</option>
+          <option data-points="1">Indiana</option>
+          <option data-points="1">Iowa</option>
+          <option data-points="1">Kansas</option>
+          <option data-points="1">Kentucky</option>
+          <option data-points="1">Louisiana</option>
+          <option data-points="1">Maine</option>
+          <option data-points="1">Maryland</option>
+          <option data-points="1">Massachusetts</option>
+          <option data-points="1">Michigan</option>
+          <option data-points="1">Minnesota</option>
+          <option data-points="1">Mississippi</option>
+          <option data-points="1">Missouri</option>
+          <option data-points="1">Montana</option>
+          <option data-points="1">Nebraska</option>
+          <option data-points="1">Nevada</option>
+          <option data-points="1">New Hampshire</option>
+          <option data-points="1">New Jersey</option>
+          <option data-points="1">New Mexico</option>
+          <option data-points="5">New York</option>
+          <option data-points="1">North Carolina</option>
+          <option data-points="1">North Dakota</option>
+          <option data-points="1">Ohio</option>
+          <option data-points="1">Oklahoma</option>
+          <option data-points="1">Oregon</option>
+          <option data-points="1">Pennsylvania</option>
+          <option data-points="1">Rhode Island</option>
+          <option data-points="1">South Carolina</option>
+          <option data-points="1">South Dakota</option>
+          <option data-points="1">Tennessee</option>
+          <option data-points="1">Texas</option>
+          <option data-points="1">Utah</option>
+          <option data-points="1">Vermont</option>
+          <option data-points="1">Virginia</option>
+          <option data-points="1">Washington</option>
+          <option data-points="1">West Virginia</option>
+          <option data-points="1">Wisconsin</option>
+          <option data-points="1">Wyoming</option>
+        </select>
+        <span class="hint">🧪 Select <strong>New York</strong> to earn <strong>5 points</strong>. Any other state earns <strong>1 point</strong>.</span>
+      </div>
+
+      <!-- 4. Knows the service — Yes = 5 points (max), No = 1 point (min) -->
+      <div class="field">
+        <span class="field-label">Do you know the service we offer?</span>
+        <div class="radio-row">
+          <label><input type="radio" name="knowsService" value="yes" data-points="5" required> Yes</label>
+          <label><input type="radio" name="knowsService" value="no" data-points="1"> No</label>
+        </div>
+        <span class="hint">🧪 Select <strong>Yes</strong> to earn <strong>5 points</strong>. Select <strong>No</strong> to earn <strong>1 point</strong>.</span>
+      </div>
+
+      <!-- 5. Child's age — "2-6" = 5 points (max), every other range = 0 points -->
+      <div class="field">
+        <label class="field-label" for="childAge">How old is your child?</label>
+        <select id="childAge" name="childAge" required>
+          <option value="" selected disabled>Select an age range…</option>
+          <option data-points="0">0–1 years old</option>
+          <option data-points="5">2–6 years old</option>
+          <option data-points="0">7–12 years old</option>
+          <option data-points="0">13–16 years old</option>
+        </select>
+        <span class="hint">🧪 Select <strong>2–6 years old</strong> to earn <strong>5 points</strong>. Any other age range earns <strong>0 points</strong>.</span>
+      </div>
+
+      <button type="submit">Send</button>
+    </form>
+
+    <!-- The calculated score and qualification message appear here after clicking Send -->
+    <div id="result" role="alert"></div>
+  </div>
+
+  <!-- Scoring explanation — kept on the page so the reviewer understands the logic -->
+  <div class="card">
+    <h2>📊 How the lead score works</h2>
+
+    <p style="margin-bottom:14px;">
+      Each answer adds points to the lead's total score. Name and email are identification
+      fields only and never add points. The three scoring questions can add up to a maximum
+      of <strong>15 points</strong> (5 + 5 + 5).
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>Question</th><th>Answer</th><th>Points</th></tr>
+      </thead>
+      <tbody>
+        <tr><td rowspan="2">Which state do you live in?</td><td>New York</td><td>5 (maximum)</td></tr>
+        <tr><td>Any other state</td><td>1 (minimum)</td></tr>
+        <tr><td rowspan="2">Do you know the service we offer?</td><td>Yes</td><td>5 (maximum)</td></tr>
+        <tr><td>No</td><td>1 (minimum)</td></tr>
+        <tr><td rowspan="2">How old is your child?</td><td>2–6 years old</td><td>5 (maximum)</td></tr>
+        <tr><td>Any other age range</td><td>0 (below minimum)</td></tr>
+      </tbody>
+    </table>
+
+    <h2>🏁 What the final score means</h2>
+
+    <table>
+      <thead>
+        <tr><th>Total score</th><th>Qualification</th><th>Meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>15 points</strong></td>
+          <td class="tier-max">Maximum qualification</td>
+          <td>The best possible lead — every answer matches the ideal customer profile. Treat as top priority.</td>
+        </tr>
+        <tr>
+          <td><strong>5–14 points</strong></td>
+          <td class="tier-medium">Medium qualification</td>
+          <td>A good lead worth working, but not urgent yet.</td>
+        </tr>
+        <tr>
+          <td><strong>4 points or fewer</strong> (including 0)</td>
+          <td class="tier-disq">Minimum qualification (disqualified)</td>
+          <td>Does not meet the minimum qualification criteria.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="note">
+      Implementation note for the dev team: every scoring answer carries a
+      <code>data-points</code> attribute in the HTML. On submit, the script sums the
+      <code>data-points</code> of the selected options and maps the total to one of the
+      three tiers above. To change a rule, edit the <code>data-points</code> values —
+      no changes to the JavaScript are needed.
+    </p>
+  </div>
+
+</div>
+
+<script>
+  // ---------------------------------------------------------------
+  // Lead score logic
+  // Each scoring answer (select option / radio button) has a
+  // data-points attribute. On submit we sum the selected points and
+  // map the total to a qualification tier.
+  // ---------------------------------------------------------------
+  document.getElementById('leadForm').addEventListener('submit', function (event) {
+    event.preventDefault(); // demo page: no real submission, we only calculate the score
+
+    var form = event.target;
+
+    // Basic required-field validation (uses the browser's native messages)
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    var totalScore = 0;
+
+    // 1) Points from <select> dropdowns (state + child's age)
+    form.querySelectorAll('select').forEach(function (select) {
+      var selected = select.options[select.selectedIndex];
+      totalScore += parseInt(selected.getAttribute('data-points') || '0', 10);
+    });
+
+    // 2) Points from radio groups (knows the service)
+    var checkedRadio = form.querySelector('input[type="radio"]:checked');
+    if (checkedRadio) {
+      totalScore += parseInt(checkedRadio.getAttribute('data-points') || '0', 10);
+    }
+
+    // 3) Map the total score to a qualification tier
+    //    15        -> maximum qualification
+    //    5 to 14   -> medium qualification
+    //    4 or less -> minimum qualification (disqualified)
+    var tierClass, tierLabel;
+    if (totalScore === 15) {
+      tierClass = 'max';
+      tierLabel = 'maximum qualification';
+    } else if (totalScore >= 5) {
+      tierClass = 'medium';
+      tierLabel = 'medium qualification';
+    } else {
+      tierClass = 'disq';
+      tierLabel = 'minimum qualification (disqualified)';
+    }
+
+    // 4) Show the result message
+    var result = document.getElementById('result');
+    result.className = tierClass;
+    result.innerHTML =
+      '<span class="score-number">' + totalScore + ' / 15</span>' +
+      'Your lead score is ' + totalScore + ' — you are a lead with ' + tierLabel + '.';
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+</script>
+</body>
+</html>
